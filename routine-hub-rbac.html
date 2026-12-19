@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>69_H Routine Hub</title>
+<meta name="claude:search" content="Class routine dashboard for DIU section 69_H, Fall 2026, built with React and Framer Motion. Today and tomorrow strip with next-class countdown, a Monday to Saturday weekly grid with drag-to-reorder, sorting, expandable cards, a screenshot-to-routine updater with diff, and undo toasts. Read-only for students, editable by three admins. Dark glassmorphism timetable app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/framer-motion@10.18.0/dist/framer-motion.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<style>
+:root{--bg:#0b0d12;--line:rgba(255,255,255,.1);--mu:#8b91a1;--ac:#ff6a3d;--am:#ffb347;--rd:#ff4d4d;--ok:#4ade80;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:#eceef3;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden;
+background-image:radial-gradient(600px 400px at 8% -5%,rgba(255,80,40,.18),transparent),radial-gradient(500px 400px at 95% 8%,rgba(255,170,50,.12),transparent);background-attachment:fixed}
+.glass{position:relative;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 32px rgba(0,0,0,.35);overflow:hidden}
+.glass::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,140,60,.13),transparent 70%)}
+.glass:hover::before{opacity:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;color:#eceef3;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:12px;padding:8px 12px;font:inherit;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.btn:hover{background:rgba(255,255,255,.12)}.btn:focus-visible,.tab:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+.btn-p{background:linear-gradient(135deg,var(--ac),#ff3d3d);border-color:transparent;font-weight:600;box-shadow:0 4px 18px rgba(255,80,40,.4)}
+.btn:disabled{opacity:.4;pointer-events:none}
+input,select,textarea{background:rgba(255,255,255,.05);border:1px solid var(--line);color:inherit;border-radius:12px;padding:8px 12px;font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(255,106,61,.2)}
+select option{background:#14171f}
+.tabs{display:inline-flex;gap:2px;padding:4px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);max-width:100%;overflow-x:auto}
+.tab{position:relative;background:none;border:0;color:var(--mu);padding:7px 14px;border-radius:10px;cursor:pointer;font:inherit}
+.tab.on{color:#fff}.pill{position:absolute;inset:0;border-radius:10px;background:linear-gradient(135deg,rgba(255,106,61,.38),rgba(255,70,70,.22));border:1px solid rgba(255,106,61,.45)}
+.tab span{position:relative}
+.badge{display:inline-block;padding:1px 9px;border-radius:8px;font-size:12px;background:rgba(255,179,71,.14);color:var(--am);border:1px solid rgba(255,179,71,.3)}
+.sub{color:var(--mu);font-size:13px}.t{color:var(--am);font-weight:600;font-variant-numeric:tabular-nums}
+.card{padding:14px;margin-bottom:10px;touch-action:pan-y}
+.card.active{border-color:var(--rd);box-shadow:0 0 28px rgba(255,77,77,.25)}.card.nextc{border-color:var(--ac)}
+.big{font-size:30px;font-weight:700;background:linear-gradient(90deg,var(--ac),var(--am));-webkit-background-clip:text;background-clip:text;color:transparent}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.r{background:var(--rd);box-shadow:0 0 8px var(--rd)}
+.err{color:var(--rd);font-size:13px}.ok{color:var(--ok);font-size:13px}
+.tag{font-size:11px;padding:1px 7px;border-radius:6px;font-weight:700}.add{background:rgba(74,222,128,.15);color:var(--ok)}.chg{background:rgba(255,179,71,.15);color:var(--am)}.rem{background:rgba(255,77,77,.15);color:var(--rd)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:rgba(20,22,30,.96)}}
+#root{min-height:100vh}header.glass{z-index:60}.glass.card{min-height:92px}.btn:active{filter:brightness(1.2)}.drg:active{outline:2px dashed rgba(255,106,61,.65);outline-offset:2px}
+.sk{height:92px;margin-bottom:10px;border-radius:18px;background:linear-gradient(100deg,rgba(255,255,255,.04) 30%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 70%);background-size:300% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-300% 0}}
+@media(prefers-reduced-motion:reduce){.glass::before{transition:none}.sk{animation:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(()=>{
+const FM=window.Motion||window.FramerMotion;
+if(!FM||!window.React||!window.htm){document.getElementById("root").innerHTML='<p style="padding:24px">Could not load React/Framer Motion from the CDN. Check your connection and reload.</p>';return}
+const {useState,useEffect,useRef,useReducer,useMemo}=React;
+const {motion,AnimatePresence,Reorder,MotionConfig,useMotionValue,useSpring,animate}=FM;
+const html=htm.bind(React.createElement);
+const SP={type:"spring",stiffness:520,damping:38};
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat"],ALL=["Sun",...DAYS],K="routine69h.v2";
+const kk=c=>`${c.day}-${c.time}-${c.code}`;const mk=c=>({notes:"",log:[],email:"",...c,id:c.id||kk(c)});
+const SEED=[
+ {day:"Mon",time:"08:30",code:"CSE221",name:"Object Oriented Programming",teacher:"Syed Eftasum Alam",room:"KT-320"},
+ {day:"Mon",time:"10:00",code:"AOL101",name:"Art of Living",teacher:"Mr. Deawan Rakin Ahamed Remal",room:"KT-223"},
+ {day:"Mon",time:"13:00",code:"CSE215",name:"Electronic Devices and Circuits",teacher:"Bakhtiar Muiz",room:"KT-320"}].map(mk);
+const mins=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
+const f12=t=>{const[h,m]=t.split(":").map(Number);return`${h%12||12}:${String(m).padStart(2,"0")} ${h>=12?"PM":"AM"}`};
+
+/* reducer with undo history stack */
+function init(){let c;try{c=JSON.parse(localStorage.getItem(K)).classes;if(!Array.isArray(c)||!c.length||c.some(x=>!x||typeof x.code!=="string"||!ALL.includes(x.day)||!/^\d\d:\d\d$/.test(x.time||"")))c=null;else c=c.map(mk)}catch(e){c=null}return{classes:c||SEED,past:[],toast:null}}
+function red(s,a){const T=l=>({label:l,k:Date.now()});switch(a.t){
+ case"commit":return{...s,past:[...s.past,s.classes].slice(-20),classes:a.classes,toast:T(a.label)};
+ case"live":case"remote":return{...s,classes:a.classes};
+ case"info":return{...s,toast:{label:a.label,k:Date.now(),info:1}};
+ case"pushpast":return{...s,past:[...s.past,a.snap].slice(-20),toast:T(a.label)};
+ case"undo":return s.past.length?{...s,classes:s.past[s.past.length-1],past:s.past.slice(0,-1),toast:null}:s;
+ case"dismiss":return{...s,toast:null}}return s}
+
+/* nextClass / status */
+function nextClass(cl,now){const d=new Date(now),n=d.getDay()*1440+d.getHours()*60+d.getMinutes();let b=null;
+ for(const c of cl){let at=ALL.indexOf(c.day)*1440+mins(c.time);if(at+90<=n)at+=7*1440;if(!b||at<b.at)b={c,at}}return b&&{...b,diff:b.at-n}}
+function isActive(c,now){const d=new Date(now);if(ALL[d.getDay()]!==c.day)return false;const m=d.getHours()*60+d.getMinutes(),s=mins(c.time);return m>=s&&m<s+90}
+
+/* ---------- primitives ---------- */
+const P={menu:"M4 7L20 7M4 12L20 12M4 17L20 17",close:"M6 6L18 18M12 12L12 12M6 18L18 6",plus:"M12 5L12 19M5 12L19 12M12 12L12 12",
+ check:"M5 13L10 18M10 18L19 7M10 18L10 18",up:"M12 17L12 5M12 5L7 10M12 5L17 10",down:"M12 4L12 15M12 15L7 10M12 15L17 10",
+ undo:"M9 7L4 12M4 12L9 17M4 12L18 12",mail:"M4 6L20 6M4 6L12 13M20 6L12 13",copy:"M8 8L18 8M8 8L8 18M8 18L18 18",chev:"M7 10L12 15M12 15L12 15M12 15L17 10"};
+function Icon({n,spin,rot=0}){return html`<${motion.svg} viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+ animate=${{rotate:spin?360:rot}} transition=${spin?{repeat:Infinity,duration:.9,ease:"linear"}:SP}><${motion.path} initial=${false} animate=${{d:P[n]}} transition=${SP}/><//>`}
+function Btn({primary,className="",children,...p}){return html`<${motion.button} whileTap=${{scale:.96}} whileHover=${{y:-1}} transition=${SP}
+ className=${`btn ${primary?"btn-p":""} ${className}`} ...${p}>${children}<//>`}
+function XBtn({icon,label,spin,rot,...p}){const[h,setH]=useState(false);
+ return html`<${Btn} onPointerEnter=${()=>setH(true)} onPointerLeave=${()=>setH(false)} onFocus=${()=>setH(true)} onBlur=${()=>setH(false)} aria-label=${label} ...${p}>
+ <${Icon} n=${icon} spin=${spin} rot=${rot}/><${motion.span} initial=${false} animate=${{width:h?"auto":0,opacity:h?1:0,marginLeft:h?6:0}} transition=${SP} style=${{overflow:"hidden",whiteSpace:"nowrap",fontSize:14}}>${label}<//><//>`}
+function Mag({children}){const x=useMotionValue(0),y=useMotionValue(0),sx=useSpring(x,{stiffness:300,damping:16}),sy=useSpring(y,{stiffness:300,damping:16}),r=useRef();
+ return html`<${motion.div} ref=${r} style=${{x:sx,y:sy,display:"inline-block",padding:14,margin:-14}}
+ onPointerMove=${e=>{const b=r.current.getBoundingClientRect();x.set((e.clientX-b.left-b.width/2)*.28);y.set((e.clientY-b.top-b.height/2)*.28)}}
+ onPointerLeave=${()=>{x.set(0);y.set(0)}}>${children}<//>`}
+function Count({v,suffix=""}){const ref=useRef(),mv=useMotionValue(v);
+ useEffect(()=>{ref.current.textContent=Math.round(mv.get())+suffix;return mv.on("change",x=>{if(ref.current)ref.current.textContent=Math.round(x)+suffix})},[]);
+ useEffect(()=>{const c=animate(mv,v,{type:"spring",stiffness:180,damping:24});return()=>c.stop()},[v]);
+ return html`<span ref=${ref} style=${{fontVariantNumeric:"tabular-nums"}}/>`}
+function Tabs({items,value,onChange,id}){return html`<div className="tabs" role="tablist">${items.map(t=>html`<${motion.button} key=${t} role="tab" aria-selected=${t===value} whileTap=${{scale:.95}} transition=${SP}
+ className=${"tab "+(t===value?"on":"")} onClick=${()=>onChange(t)}>${t===value&&html`<${motion.span} layoutId=${id} className="pill" transition=${SP}/>`}<span>${t}</span><//>`)}</div>`}
+const slide={enter:d=>({x:d*48,opacity:0}),center:{x:0,opacity:1},exit:d=>({x:-d*48,opacity:0})};
+
+/* ---------- class card ---------- */
+function Card({c,open,flag,onOpen,D,all,dragRef,onDragEnd,ed}){
+ const[room,setRoom]=useState(c.room),[note,setNote]=useState(c.notes),[ok,setOk]=useState(false),[time,setTime]=useState(c.time),[teacher,setTeacher]=useState(c.teacher),[email,setEmail]=useState(c.email||""),[cp,setCp]=useState(false);
+ const upd=(patch,label)=>D({t:"commit",label,classes:all.map(x=>x.id===c.id?{...x,...patch}:x)});
+ return html`<${Reorder.Item} as="div" value=${c.id} dragListener=${ed&&!open} initial=${{opacity:0,scale:.95}} animate=${{opacity:1,scale:1}} exit=${{opacity:0,scale:.88}} transition=${SP}
+  whileDrag=${{scale:1.03,opacity:.92}} className=${"glass card "+flag+(ed?" drg":"")}
+  onDragStart=${()=>{dragRef.current=true}} onDragEnd=${()=>{onDragEnd();setTimeout(()=>{dragRef.current=false},60)}}>
+  <div style=${{cursor:"pointer"}} onClick=${()=>{if(!dragRef.current)onOpen()}}>
+   <div className="flex justify-between items-center"><span className="t">${f12(c.time)}</span>
+    <span className="flex items-center gap-2"><span className="badge">${c.room}</span><${Icon} n="chev" rot=${open?180:0}/></span></div>
+   <div className="font-bold text-base">${c.code}</div><div>${c.name}</div><div className="sub">👤 ${c.teacher}${c.email?" ✉":""}</div>
+  </div>
+  <${AnimatePresence} initial=${false}>${open&&html`<${motion.div} key="d" initial=${{height:0,opacity:0}} animate=${{height:"auto",opacity:1}} exit=${{height:0,opacity:0}} transition=${SP} style=${{overflow:"hidden"}}>
+   <div className="pt-3 flex flex-col gap-3">
+    <div className="flex flex-wrap gap-2 items-center">
+     <span className="sub">${c.email||"Not added yet"}</span>
+     ${c.email&&html`<${XBtn} icon="mail" label="Email Teacher" onClick=${()=>window.open("mailto:"+c.email)}/><${XBtn} icon=${cp?"check":"copy"} label=${cp?"Copied":"Copy email"} onClick=${()=>{navigator.clipboard.writeText(c.email).then(()=>{setCp(true);D({t:"info",label:"Email copied"});setTimeout(()=>setCp(false),1400)}).catch(()=>D({t:"info",label:"Copy failed"}))}}/>`}
+    </div>
+    ${!ed&&c.notes&&html`<div className="sub">📝 ${c.notes}</div>`}
+    ${ed&&html`<div className="flex flex-col gap-2">
+     <div className="flex flex-wrap gap-2"><input type="time" value=${time} onChange=${e=>setTime(e.target.value)} aria-label="Time"/><input value=${room} onChange=${e=>setRoom(e.target.value)} style=${{width:90}} aria-label="Room"/><input value=${teacher} onChange=${e=>setTeacher(e.target.value)} aria-label="Teacher" style=${{flex:1,minWidth:140}}/></div>
+     <input type="email" value=${email} onChange=${e=>setEmail(e.target.value)} placeholder="Teacher Gmail" aria-label="Teacher Gmail"/>
+     <textarea rows="2" value=${note} placeholder="Notes…" onChange=${e=>setNote(e.target.value)}/>
+     <div className="flex flex-wrap gap-2">
+      <${XBtn} icon=${ok?"check":"plus"} label=${ok?"Saved":"Add Note"} onClick=${()=>{D({t:"live",classes:all.map(x=>x.id===c.id?{...x,notes:note}:x)});setOk(true);setTimeout(()=>setOk(false),1400)}}/>
+      <${Btn} primary onClick=${()=>{if(time)upd({time,room,teacher,email:email.trim(),log:room!==c.room?[...c.log,{from:c.room,to:room,at:Date.now()}]:c.log},"Card updated")}}>Save changes<//>
+      <${XBtn} icon="close" label="Delete" onClick=${()=>D({t:"commit",label:"Deleted "+c.code,classes:all.filter(x=>x.id!==c.id)})}/>
+     </div></div>`}
+    <div className="sub">Room history${c.log.length?"":": none yet"}</div>
+    ${c.log.map((l,i)=>html`<div key=${i} className="sub">${l.from} → ${l.to} · ${new Date(l.at).toLocaleString()}</div>`)}
+   </div><//>`}<//><//>`}
+
+/* ---------- updater modal ---------- */
+const MOCK=()=>({classes:SEED.map(({id,notes,log,...c})=>c)});
+const mockParse=()=>new Promise(r=>setTimeout(()=>{const m=MOCK();m.classes[0].room="KT-324";m.classes.pop();m.classes.push({day:"Tue",time:"11:30",code:"CSE221",name:"Object Oriented Programming",teacher:"Syed Eftasum Alam",room:"KT-320"});r(m)},1100));
+function validate(o){if(!o||!Array.isArray(o.classes))return["Root must be { classes: [...] }"];const e=[];
+ o.classes.forEach((c,i)=>{if(!ALL.includes(c.day))e.push(`classes[${i}].day invalid`);if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(c.time||""))e.push(`classes[${i}].time must be HH:MM 24h`);
+ ["code","name","teacher","room"].forEach(k=>{if(typeof c[k]!=="string"||!c[k].trim())e.push(`classes[${i}].${k} required`)})});return e}
+function Modal({classes,onClose,D}){
+ const[img,setImg]=useState(null),[over,setOver]=useState(false),[busy,setBusy]=useState(false),[txt,setTxt]=useState(""),[msg,setMsg]=useState(null),[diff,setDiff]=useState([]),[sel,setSel]=useState({});
+ const fileRef=useRef();
+ const setFile=f=>{if(!f||!/^image\/(png|jpe?g)$/.test(f.type)){setMsg({e:["Choose a PNG or JPG"]});return}const r=new FileReader();r.onload=()=>{setMsg(null);setImg({src:r.result,name:f.name})};r.onerror=()=>setMsg({e:["Could not read that image"]});try{r.readAsDataURL(f)}catch(x){setMsg({e:["Could not read that image"]})}};
+ const run=text=>{let o;try{o=JSON.parse(text)}catch(e){setMsg({e:["Invalid JSON: "+e.message]});setDiff([]);return}
+  const er=validate(o);if(er.length){setMsg({e:er.slice(0,5)});setDiff([]);return}setMsg({ok:1});
+  const cur=new Map(classes.map(c=>[kk(c),c])),nw=new Map(o.classes.map(c=>[kk(c),mk(c)])),d=[];
+  nw.forEach((c,k)=>{const x=cur.get(k);if(!x)d.push({t:"add",c});else if(x.room!==c.room||x.teacher!==c.teacher||x.name!==c.name)d.push({t:"chg",c:{...c,id:x.id,email:c.email||x.email},x})});
+  cur.forEach((c,k)=>{if(!nw.has(k))d.push({t:"rem",c})});setDiff(d);setSel(Object.fromEntries(d.map((_,i)=>[i,true])))};
+ const parse=async()=>{setBusy(true);try{const r=await mockParse(img);const t=JSON.stringify(r,null,2);setTxt(t);run(t)}catch(x){setMsg({e:["Parser failed. Paste JSON instead."]})}finally{setBusy(false)}};
+ const n=Object.values(sel).filter(Boolean).length;
+ const apply=()=>{let l=[...classes];diff.forEach((d,i)=>{if(!sel[i])return;
+  if(d.t==="rem")l=l.filter(c=>c.id!==d.c.id);else if(d.t==="add")l.push(d.c);
+  else l=l.map(c=>c.id===d.c.id?{...c,...d.c,notes:c.notes,log:c.room!==d.c.room?[...c.log,{from:c.room,to:d.c.room,at:Date.now()}]:c.log}:c)});
+  D({t:"commit",label:`Applied ${n} change${n>1?"s":""}`,classes:l});onClose()};
+ return html`<${motion.div} className="fixed inset-0 z-40 flex items-center justify-center p-3" initial=${{opacity:0}} animate=${{opacity:1}} exit=${{opacity:0}} style=${{background:"rgba(0,0,0,.6)",backdropFilter:"blur(4px)"}} onClick=${onClose}>
+ <${motion.div} className="glass w-full p-5" style=${{maxWidth:760,maxHeight:"92vh",overflow:"auto",background:"rgba(18,20,28,.9)"}} initial=${{scale:.92,y:30,opacity:0}} animate=${{scale:1,y:0,opacity:1}} exit=${{scale:.94,y:20,opacity:0}} transition=${SP} onClick=${e=>e.stopPropagation()} role="dialog" aria-modal="true">
+  <div className="flex justify-between items-center mb-2"><h3 className="text-lg font-bold">Upload Routine Pic</h3><${XBtn} icon="close" label="Close" onClick=${onClose}/></div>
+  <${motion.div} className="p-5 text-center cursor-pointer sub" tabIndex="0" onClick=${()=>fileRef.current.click()}
+   animate=${{scale:over?1.03:1,borderColor:over?"#ff6a3d":"rgba(255,255,255,.15)",backgroundColor:over?"rgba(255,106,61,.1)":"rgba(255,255,255,0)"}} transition=${{type:"spring",stiffness:400,damping:14}}
+   style=${{border:"2px dashed",borderRadius:16}} onDragOver=${e=>{e.preventDefault();setOver(true)}} onDragLeave=${()=>setOver(false)} onDrop=${e=>{e.preventDefault();setOver(false);setFile(e.dataTransfer.files[0])}}>
+   <div className="flex justify-center mb-1"><${Icon} n=${busy?"up":txt?"check":"up"} spin=${busy}/></div>
+   ${img?html`<img src=${img.src} onError=${()=>{setImg(null);setMsg({e:["Corrupted or unsupported image"]})}} alt="Routine preview" style=${{maxHeight:180,margin:"0 auto",borderRadius:10}}/><div>${img.name}</div>`:"Drag & drop a PNG/JPG routine screenshot, or click to choose"}
+   <input ref=${fileRef} type="file" accept="image/png,image/jpeg" hidden onChange=${e=>setFile(e.target.files[0])}/>
+  <//>
+  <div className="flex flex-wrap gap-2 my-3">
+   <${Btn} disabled=${!img||busy} onClick=${parse}>${busy?"Parsing…":"✨ Parse with AI"}<//>
+   <${Btn} onClick=${()=>{const t=JSON.stringify(MOCK(),null,2);setTxt(t)}}>Sample JSON<//>
+   <${Btn} onClick=${()=>run(txt)}>Validate & Diff<//>
+  </div>
+  <details className="sub mb-2"><summary>JSON schema</summary><pre style=${{whiteSpace:"pre-wrap",fontSize:12}}>{ "classes": [ { "day":"Mon..Sat", "time":"HH:MM 24h", "code":"CSE221", "name":"…", "teacher":"…", "room":"KT-320" } ] }</pre></details>
+  <textarea className="w-full" rows="6" value=${txt} onChange=${e=>setTxt(e.target.value)} placeholder="Paste routine JSON" spellcheck="false" style=${{fontFamily:"ui-monospace,monospace",fontSize:12}}/>
+  ${msg&&(msg.e?msg.e.map((x,i)=>html`<div key=${i} className="err">${x}</div>`):html`<div className="ok">Schema valid ✓</div>`)}
+  <${AnimatePresence} initial=${false}>${diff.map((d,i)=>html`<${motion.label} key=${d.t+d.c.id} layout initial=${{opacity:0,x:-16}} animate=${{opacity:1,x:0}} exit=${{opacity:0}} transition=${SP} className="flex gap-3 items-start p-2 my-1 text-sm" style=${{border:"1px solid var(--line)",borderRadius:12}}>
+   <input type="checkbox" checked=${!!sel[i]} onChange=${e=>setSel({...sel,[i]:e.target.checked})}/>
+   <span><span className=${"tag "+d.t}>${{add:"ADDED",chg:"CHANGED",rem:"REMOVED"}[d.t]}</span> <b>${d.c.code}</b> ${d.c.day} ${f12(d.c.time)}<br/><span className="sub">${d.t==="chg"?`${d.x.room} / ${d.x.teacher} → ${d.c.room} / ${d.c.teacher}`:`${d.c.teacher} · ${d.c.room}`}</span></span><//>`)}<//>
+  <div className="flex justify-between items-center mt-4"><span className="sub"><b className="text-white text-lg"><${Count} v=${n}/></b> of ${diff.length} changes selected</span>
+   <${Mag}><${Btn} primary disabled=${!n} onClick=${apply}>Apply Changes<//><//></div>
+ <//><//>`}
+
+/* ---------- app ---------- */
+function App(){
+ const[S,D]=useReducer(red,null,init);
+ const[nav,setNav]=useState(()=>{const t=ALL[new Date().getDay()];return{view:"Today",day:DAYS.includes(t)?t:"Mon",dir:1}});
+ const[q,setQ]=useState(""),[qi,setQi]=useState(""),[ready,setReady]=useState(false),[fc,setFc]=useState(""),[ft,setFt]=useState(""),[sort,setSort]=useState("Time"),[fo,setFo]=useState(false),[modal,setModal]=useState(false),[openId,setOpenId]=useState(null),[now,setNow]=useState(Date.now());
+ const dragRef=useRef(false),pre=useRef(null),fileRef=useRef(),dbr=useRef(null),skip=useRef(true);
+ const[role,setRole]=useState("Viewer"),[signin,setSignin]=useState(false),ed=role!=="Viewer";
+ useEffect(()=>{(async()=>{try{const u=window.claude&&await window.claude.use("user");if(!u)return;if(await u.isOwner())setRole("Owner");else if(await u.canEdit())setRole("Editor")}catch(e){}})()},[]);
+ useEffect(()=>{let off;(async()=>{try{const db=window.claude&&await window.claude.use("db");if(!db)return;const d=db.doc("routine/main");dbr.current=d;off=d.onSnapshot(s=>{if(s.exists&&!s.metadata.fromCache&&s.data().classes){skip.current=true;D({t:"remote",classes:s.data().classes.filter(x=>x&&ALL.includes(x.day)&&x.time&&x.code).map(mk)})}})}catch(e){}})();return()=>{off&&off()}},[]);
+ useEffect(()=>{if(skip.current){skip.current=false;return}if(ed&&dbr.current)dbr.current.set({classes:S.classes}).catch(()=>{})},[S.classes]);
+ useEffect(()=>{const i=setInterval(()=>setNow(Date.now()),15000);return()=>clearInterval(i)},[]);
+ useEffect(()=>{const t=setTimeout(()=>setQ(qi),150);return()=>clearTimeout(t)},[qi]);
+ useEffect(()=>{const t=setTimeout(()=>setReady(true),350);return()=>clearTimeout(t)},[]);
+ useEffect(()=>{if(!modal&&!signin)return;const prev=document.activeElement,ob=document.body.style.overflow;document.body.style.overflow="hidden";
+  const kd=e=>{if(e.key==="Escape"){setModal(false);setSignin(false);return}if(e.key!=="Tab")return;const d=document.querySelector("[role=dialog]");if(!d)return;
+   const f=[...d.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea,select,summary')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];
+   if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}};
+  document.addEventListener("keydown",kd);const t=setTimeout(()=>{const b=document.querySelector("[role=dialog] button");b&&b.focus()},60);
+  return()=>{document.removeEventListener("keydown",kd);clearTimeout(t);document.body.style.overflow=ob;prev&&prev.focus&&prev.focus()}},[modal,signin]);
+ useEffect(()=>{try{localStorage.setItem(K,JSON.stringify({classes:S.classes}))}catch(e){}},[S.classes]);
+ useEffect(()=>{if(!S.toast)return;const t=setTimeout(()=>D({t:"dismiss"}),6000);return()=>clearTimeout(t)},[S.toast]);
+ useEffect(()=>{const m=e=>{const g=e.target.closest&&e.target.closest(".glass");if(g){const r=g.getBoundingClientRect();g.style.setProperty("--mx",e.clientX-r.left+"px");g.style.setProperty("--my",e.clientY-r.top+"px")}};document.addEventListener("pointermove",m);return()=>document.removeEventListener("pointermove",m)},[]);
+ const goView=v=>{if(v==="Update"){if(ed)setModal(true);return}setNav(n=>({...n,view:v,dir:["Today","Weekly"].indexOf(v)>["Today","Weekly"].indexOf(n.view)?1:-1}))};
+ const goDay=d=>setNav(n=>({...n,day:d,dir:DAYS.indexOf(d)>=DAYS.indexOf(n.day)?1:-1}));
+ const cl=S.classes,match=c=>(!fc||c.code===fc)&&(!ft||c.teacher===ft)&&(!q||[c.code,c.name,c.teacher,c.room].join(" ").toLowerCase().includes(q.toLowerCase()));
+ const sortFn={Time:(a,b)=>mins(a.time)-mins(b.time),Course:(a,b)=>a.code.localeCompare(b.code),Room:(a,b)=>a.room.localeCompare(b.room),Custom:()=>0}[sort];
+ const nx=nextClass(cl,now),tn=ALL[new Date(now).getDay()],tm=ALL[(new Date(now).getDay()+1)%7],act=cl.find(c=>isActive(c,now));
+ const flag=c=>isActive(c,now)?"active":nx&&nx.c.id===c.id?"nextc":"";
+ const dayList=cl.filter(c=>c.day===nav.day&&match(c)).slice().sort(sortFn);
+ const onReorder=ids=>{if(!ed)return;if(!pre.current)pre.current=cl;const m=Object.fromEntries(cl.map(c=>[c.id,c])),shown=dayList.map(c=>c.id);let k=0;
+  D({t:"live",classes:cl.map(c=>shown.includes(c.id)?m[ids[k++]]:c)});setSort("Custom")};
+ const onDragEnd=()=>{if(pre.current){D({t:"pushpast",snap:pre.current,label:"Order changed"});pre.current=null}};
+ const courses=[...new Map(cl.map(c=>[c.code,c.name]))],teachers=[...new Set(cl.map(c=>c.teacher))].sort();
+ const list=l=>l.length?l.map(c=>html`<div key=${c.id} className="flex justify-between py-1"><span><span className="t">${f12(c.time)}</span> ${c.code}</span><span className="badge">${c.room}</span></div>`):html`<div className="sub py-2">No classes 🎉</div>`;
+ const exp=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({classes:cl.filter(match).map(({id,...c})=>c)},null,2)],{type:"application/json"}));a.download="routine.json";a.click()};
+ const imp=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(validate(o).length)throw 0;D({t:"commit",label:"Routine imported",classes:o.classes.map(mk)})}catch(x){D({t:"info",label:"Invalid routine.json"})}e.target.value=""};
+ return html`<${MotionConfig} reducedMotion="user"><div className="max-w-5xl mx-auto p-4">
+ <header className="glass flex flex-wrap items-center gap-2 p-3 pr-16 mb-3">
+  <h1 className="text-xl font-bold flex-1" style=${{minWidth:150}}>69_H <span className="sub" style=${{fontWeight:400}}>• Fall 2026</span></h1>
+  <span className="btn" style=${{gap:8,cursor:"default"}}><i className=${"dot "+(act?"r":"")}/>${act?`In class: ${act.code} · ${act.room}`:"Live"}</span>
+  <span className="badge" style=${{padding:"6px 12px",fontSize:13}}>${role}</span>
+  <input type="search" placeholder="Search…" value=${qi} onChange=${e=>setQi(e.target.value)} style=${{width:140}} aria-label="Search"/>
+  ${ed&&html`<${XBtn} icon="undo" label=${`Undo (${S.past.length})`} disabled=${!S.past.length} onClick=${()=>D({t:"undo"})}/>`}
+  <${XBtn} icon="down" label="Export" onClick=${exp}/>
+  ${ed&&html`<${XBtn} icon="up" label="Import" onClick=${()=>fileRef.current.click()}/><input ref=${fileRef} type="file" accept="application/json" hidden onChange=${imp}/>`}
+  <${Mag}>${ed?html`<${Btn} primary onClick=${()=>setModal(true)} style=${{gap:6}}><${Icon} n=${modal?"check":"plus"}/>Update Routine<//>`:html`<${Btn} primary onClick=${()=>setSignin(true)}>Sign In<//>`}<//>
+  <${Btn} aria-label="Menu" aria-expanded=${fo} onClick=${()=>setFo(!fo)} style=${{position:"absolute",top:12,right:12}}><${Icon} n=${fo?"close":"menu"}/><//>
+ </header>
+ <${AnimatePresence} initial=${false}>${fo&&html`<${motion.div} key="f" initial=${{height:0,opacity:0}} animate=${{height:"auto",opacity:1}} exit=${{height:0,opacity:0}} transition=${SP} style=${{overflow:"hidden"}}>
+  <div className="flex flex-wrap gap-2 pb-3"><select value=${fc} onChange=${e=>setFc(e.target.value)} aria-label="Course"><option value="">All courses</option>${courses.map(([k,n])=>html`<option key=${k} value=${k}>${k} – ${n}</option>`)}</select>
+  <select value=${ft} onChange=${e=>setFt(e.target.value)} aria-label="Teacher"><option value="">All teachers</option>${teachers.map(t=>html`<option key=${t}>${t}</option>`)}</select></div><//>`}<//>
+
+ <div className="grid gap-3 mb-4" style=${{gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))"}}>
+  <div className="glass p-4" style=${{borderColor:"rgba(255,106,61,.45)",boxShadow:"0 0 40px rgba(255,90,40,.18)"}}>
+   <div className="sub">Next class</div>
+   ${nx?html`<div className="big"><${Count} v=${nx.diff} suffix=" min"/></div><div className="font-bold">${nx.c.code} <span className="badge">${nx.c.room}</span></div><div>${nx.c.name}</div><div className="sub">${nx.c.day} ${f12(nx.c.time)}</div>`:html`<div className="sub">No classes scheduled</div>`}
+  </div>
+  <div className="glass p-4"><div className="sub">Classes today (${tn})</div><div className="big"><${Count} v=${cl.filter(c=>c.day===tn).length}/></div><div className="sub">${cl.length} per week</div></div>
+ </div>
+
+ <div className="mb-3"><${Tabs} id="viewTab" items=${ed?["Today","Weekly","Update"]:["Today","Weekly"]} value=${modal?"Update":nav.view} onChange=${goView}/></div><div aria-hidden="true" style=${{display:ready?"none":"block"}}>${[0,1,2].map(i=>html`<div key=${i} className="sk"/>`)}</div>
+ <div style=${{position:"relative"}}><${AnimatePresence} mode="popLayout" initial=${false} custom=${nav.dir}>
+ ${!ready?null:nav.view==="Today"?html`<${motion.div} key="today" custom=${nav.dir} variants=${slide} initial="enter" animate="center" exit="exit" transition=${SP} className="grid gap-3" style=${{gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))"}}>
+   <div className="glass p-4"><b>Today</b> <span className="sub">${tn}</span>${list(cl.filter(c=>c.day===tn&&match(c)).sort(sortFn))}</div>
+   <div className="glass p-4"><b>Tomorrow</b> <span className="sub">${tm}</span>${list(cl.filter(c=>c.day===tm&&match(c)).sort(sortFn))}</div><//>`
+ :html`<${motion.div} key="weekly" custom=${nav.dir} variants=${slide} initial="enter" animate="center" exit="exit" transition=${SP}>
+  <div className="flex flex-wrap gap-3 mb-3 items-center"><${Tabs} id="dayTab" items=${DAYS} value=${nav.day} onChange=${goDay}/><${Tabs} id="sortTab" items=${["Time","Course","Room","Custom"]} value=${sort} onChange=${setSort}/></div>
+  <div style=${{position:"relative"}}><${AnimatePresence} mode="popLayout" initial=${false} custom=${nav.dir}>
+   <${motion.div} key=${nav.day} custom=${nav.dir} variants=${slide} initial="enter" animate="center" exit="exit" transition=${SP}>
+   ${dayList.length?html`<${Reorder.Group} as="div" axis="y" values=${dayList.map(c=>c.id)} onReorder=${onReorder}>
+    <${AnimatePresence} initial=${false}>${dayList.map(c=>html`<${Card} key=${c.id} ed=${ed} c=${c} all=${cl} D=${D} open=${openId===c.id} flag=${flag(c)} onOpen=${()=>setOpenId(openId===c.id?null:c.id)} dragRef=${dragRef} onDragEnd=${onDragEnd}/>`)}<//><//>`
+   :html`<div className="glass p-6 text-center sub">${(q||fc||ft)?"No classes match your search or filters.":"No classes on "+nav.day+"."}</div>`}
+   <//><//></div><//>`}
+ <//></div>
+ </div>
+ <${AnimatePresence}>${signin&&html`<${motion.div} key="si" className="fixed inset-0 z-40 flex items-center justify-center p-3" initial=${{opacity:0}} animate=${{opacity:1}} exit=${{opacity:0}} style=${{background:"rgba(0,0,0,.6)",backdropFilter:"blur(4px)"}} onClick=${()=>setSignin(false)}>
+  <${motion.div} className="glass p-5" style=${{maxWidth:440,background:"rgba(18,20,28,.92)"}} initial=${{scale:.92,y:30}} animate=${{scale:1,y:0}} exit=${{scale:.94,opacity:0}} transition=${SP} onClick=${e=>e.stopPropagation()} role="dialog" aria-modal="true">
+   <div className="flex justify-between items-center mb-2"><h3 className="text-lg font-bold">Admin Sign-In</h3><${XBtn} icon="close" label="Close" onClick=${()=>setSignin(false)}/></div>
+   <p className="sub">Only three accounts can edit: <b>Owner (Moftasim)</b>, <b>CR</b> and <b>Co-CR</b>. Sign in to claude.ai with the account that was invited as an Editor of this page, then reload. Everyone else keeps read-only access. Writes are checked by the platform database rules, not by this page.</p>
+  <//><//>`}<//>
+ <${AnimatePresence}>${modal&&ed&&html`<${Modal} key="m" classes=${cl} D=${D} onClose=${()=>setModal(false)}/>`}<//>
+ <${AnimatePresence}>${S.toast&&html`<${motion.div} key=${S.toast.k} className="glass fixed flex items-center gap-3 px-4 py-2 z-50" style=${{left:"50%",x:"-50%",bottom:"calc(18px + env(safe-area-inset-bottom,0px))",background:"rgba(25,28,38,.92)"}}
+  initial=${{y:60,opacity:0}} animate=${{y:0,opacity:1}} exit=${{y:40,opacity:0}} transition=${SP}><span>${S.toast.label}</span>${!S.toast.info&&ed&&html`<${Btn} primary onClick=${()=>D({t:"undo"})}>Undo<//>`}<//>`}<//>
+ <//>`}
+class EB extends React.Component{constructor(p){super(p);this.state={e:null}}static getDerivedStateFromError(e){return{e}}componentDidCatch(e){console.error(e)}
+ render(){return this.state.e?html`<div className="glass p-6 m-4" role="alert"><h2 className="font-bold text-lg">Something went wrong</h2><p className="sub">The routine view hit an unexpected error. Your saved data is safe.</p><${Btn} primary onClick=${()=>location.reload()}>Reload<//></div>`:this.props.children}}
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${EB}><${App}/><//>`);
+})();
+</script>
+</body>
+</html>
